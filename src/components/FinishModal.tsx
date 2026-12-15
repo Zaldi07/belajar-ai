@@ -1,3 +1,5 @@
+import { IconArrowRight } from "./Icons";
+
 interface FinishModalProps {
   open: boolean;
   totalTrained: number;
@@ -5,6 +7,7 @@ interface FinishModalProps {
   avgConfidence: number;
   onClose: () => void;
   onReplay: () => void;
+  onGoToChapters: () => void;
 }
 
 export function FinishModal({
@@ -14,6 +17,7 @@ export function FinishModal({
   avgConfidence,
   onClose,
   onReplay,
+  onGoToChapters,
 }: FinishModalProps) {
   if (!open) return null;
 
@@ -55,7 +59,7 @@ export function FinishModal({
           </div>
         </div>
         <h2 className="modal-heading" id="finishModalTitle">
-          Selamat, Kamu Menyelesaikan Kelas Ini!
+          Selamat, Kamu Menyelesaikan Chapter 1!
         </h2>
         <p className="modal-help">
           Kamu telah mempelajari bagaimana Machine Learning bekerja: mulai dari
@@ -82,16 +86,17 @@ export function FinishModal({
           <button
             className="btn-game btn-secondary"
             type="button"
-            onClick={onClose}
-          >
-            Kembali ke Tahap
-          </button>
-          <button
-            className="btn-game btn-primary"
-            type="button"
             onClick={onReplay}
           >
-            Mulai Lagi dari Awal
+            Ulangi Chapter 1
+          </button>
+          <button
+            className="btn-game btn-primary finish-chapters-btn"
+            type="button"
+            onClick={onGoToChapters}
+          >
+            <span>Ke Daftar Chapter</span>
+            <IconArrowRight size={16} strokeWidth={2.4} />
           </button>
         </div>
       </div>

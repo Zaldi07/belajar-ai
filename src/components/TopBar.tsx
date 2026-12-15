@@ -50,7 +50,7 @@ export function TopBar({
               doneLevels.has(item.level - 1);
             const classes = [
               "lvl-dot",
-              "is-circle",
+              item.level === 1 || item.level === 5 ? "is-diamond" : "is-circle",
               isCurrent ? "is-current" : "",
               isDone ? "is-done" : "",
               !isUnlocked ? "is-locked" : "",

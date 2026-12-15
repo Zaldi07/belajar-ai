@@ -190,6 +190,12 @@ export function App() {
         avgConfidence={report.avgConfidence}
         onClose={() => setFinishModalOpen(false)}
         onReplay={handleReplayFromStart}
+        onGoToChapters={() => {
+          sfx.click();
+          setFinishModalOpen(false);
+          setView("chapters");
+          window.scrollTo({ top: 0 });
+        }}
       />
     </>
   );

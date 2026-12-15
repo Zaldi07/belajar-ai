@@ -1,4 +1,11 @@
 import { sfx } from "../utils/soundFx";
+import {
+  IconBookOpen,
+  IconCheck,
+  IconCpu,
+  IconLock,
+  IconStar,
+} from "./Icons";
 
 interface LandingPageProps {
   currentLevel: number;
@@ -165,7 +172,7 @@ export function LandingPage({
                 </button>
                 <button
                   type="button"
-                  className="hero-secondary-link hero-secondary-btn"
+                  className="btn-game btn-secondary hero-cta-btn"
                   onClick={() => {
                     sfx.click();
                     onOpenChapters();
@@ -177,53 +184,15 @@ export function LandingPage({
 
               <ul className="hero-badge-list" aria-label="Ringkasan kelas">
                 <li className="hero-badge is-free">
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M20 6L9 17l-5-5" />
-                  </svg>
+                  <IconCheck size={15} strokeWidth={2.5} />
                   <span>Gratis sepenuhnya</span>
                 </li>
                 <li className="hero-badge is-interactive">
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="3" />
-                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-                  </svg>
+                  <IconCpu size={15} />
                   <span>Supervised Learning interaktif</span>
                 </li>
                 <li className="hero-badge is-chapter">
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                  </svg>
+                  <IconBookOpen size={15} />
                   <span>Belajar bertahap per chapter</span>
                 </li>
               </ul>
@@ -325,9 +294,7 @@ export function LandingPage({
                   onOpenChapters();
                 }}
               >
-                {hasProgress
-                  ? `Progres Chapter 1 (${doneLevels.size}/8)`
-                  : "Lihat Detail Chapter 1"}
+                Lihat Daftar Chapter
               </button>
             </div>
 
@@ -342,14 +309,14 @@ export function LandingPage({
               >
                 <path
                   d="M 125 46 C 225 46, 275 116, 375 116 C 475 116, 525 46, 625 46 C 725 46, 775 110, 875 110"
-                  stroke="#E2E8F0"
+                  stroke="#EEF0FF"
                   strokeWidth="22"
                   strokeLinecap="round"
                   vectorEffect="non-scaling-stroke"
                 />
                 <path
                   d="M 125 46 C 225 46, 275 116, 375 116 C 475 116, 525 46, 625 46 C 725 46, 775 110, 875 110"
-                  stroke="#94A3B8"
+                  stroke="#CBD5E1"
                   strokeWidth="3"
                   strokeLinecap="round"
                   strokeDasharray="8 10"
@@ -357,7 +324,7 @@ export function LandingPage({
                 />
                 <path
                   d="M 125 46 C 175 46, 212.5 63.5, 250 81"
-                  stroke="#65C41C"
+                  stroke="#4328D9"
                   strokeWidth="4"
                   strokeLinecap="round"
                   strokeDasharray="8 10"
@@ -381,77 +348,41 @@ export function LandingPage({
                         <div className="duo-stone-wrap">
                           {isAvailable && (
                             <span className="duo-start-callout mono">
-                              {hasProgress ? "LANJUT" : "MULAI"}
+                              {isCompleted
+                                ? "SELESAI"
+                                : hasProgress
+                                ? "LANJUT"
+                                : "MULAI"}
                             </span>
                           )}
 
                           {isAvailable ? (
-                            <button
-                              type="button"
-                              className={`duo-node-btn is-live ${
+                            <div
+                              className={`duo-node-btn is-live is-static ${
                                 isCompleted ? "is-completed" : ""
                               }`}
-                              aria-label={`Mulai Chapter ${ch.step}: ${ch.title}`}
-                              onClick={() => {
-                                sfx.chime();
-                                onOpenChapters();
-                              }}
+                              aria-label={`Chapter ${ch.step}: ${ch.title}`}
                             >
                               <span
                                 className="duo-node-ring"
                                 aria-hidden="true"
                               />
                               {isCompleted ? (
-                                <svg
-                                  width="30"
-                                  height="30"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2.8"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  aria-hidden="true"
-                                >
-                                  <path d="M20 6L9 17l-5-5" />
-                                </svg>
+                                <IconCheck size={30} strokeWidth={2.8} />
                               ) : (
-                                <svg
-                                  width="30"
-                                  height="30"
-                                  viewBox="0 0 24 24"
+                                <IconStar
+                                  size={28}
                                   fill="currentColor"
-                                  aria-hidden="true"
-                                >
-                                  <path d="M12 2.5l2.78 5.64 6.22.9-4.5 4.39 1.06 6.2L12 16.7l-5.56 2.93 1.06-6.2-4.5-4.39 6.22-.9L12 2.5z" />
-                                </svg>
+                                  strokeWidth={2}
+                                />
                               )}
-                            </button>
+                            </div>
                           ) : (
                             <div
                               className="duo-node-btn is-locked"
                               aria-disabled="true"
                             >
-                              <svg
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.3"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                              >
-                                <rect
-                                  x="5"
-                                  y="11"
-                                  width="14"
-                                  height="10"
-                                  rx="2.5"
-                                />
-                                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                              </svg>
+                              <IconLock size={24} strokeWidth={2.3} />
                             </div>
                           )}
                         </div>
@@ -476,18 +407,6 @@ export function LandingPage({
                         </div>
                         <h3 className="duo-land-title">{ch.title}</h3>
                         <p className="duo-land-desc">{ch.body}</p>
-                        {isAvailable && (
-                          <button
-                            type="button"
-                            className="duo-card-action"
-                            onClick={() => {
-                              sfx.click();
-                              onOpenChapters();
-                            }}
-                          >
-                            Buka Studi Kasus →
-                          </button>
-                        )}
                       </div>
                     </li>
                   );

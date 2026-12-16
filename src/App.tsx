@@ -61,6 +61,28 @@ export function App() {
     setLevel(1);
   }, []);
 
+  const handleToggleSound = useCallback(() => {
+    setSoundOn((prev) => {
+      const next = !prev;
+      sfx.setEnabled(next);
+      if (next) sfx.click();
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    sfx.startBgm();
+    const unlockBgm = () => {
+      sfx.startBgm();
+    };
+    window.addEventListener("pointerdown", unlockBgm, { once: true });
+    window.addEventListener("keydown", unlockBgm, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlockBgm);
+      window.removeEventListener("keydown", unlockBgm);
+    };
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((ytModalOpen || finishModalOpen) && e.key === "Escape") {
@@ -79,6 +101,8 @@ export function App() {
       <LandingPage
         currentLevel={level}
         doneLevels={doneLevels}
+        soundOn={soundOn}
+        onToggleSound={handleToggleSound}
         onOpenChapters={() => {
           setView("chapters");
           window.scrollTo({ top: 0 });
@@ -96,6 +120,8 @@ export function App() {
       <ChaptersPage
         currentLevel={level}
         doneLevels={doneLevels}
+        soundOn={soundOn}
+        onToggleSound={handleToggleSound}
         onGoHome={() => {
           setView("landing");
           window.scrollTo({ top: 0 });
@@ -130,12 +156,7 @@ export function App() {
         }}
         onFinishClick={handleOpenFinishModal}
         onOpenYtModal={() => setYtModalOpen(true)}
-        onToggleSound={() => {
-          const next = !soundOn;
-          sfx.on = next;
-          setSoundOn(next);
-          if (next) sfx.click();
-        }}
+        onToggleSound={handleToggleSound}
       />
 
       <main className="app-canvas">

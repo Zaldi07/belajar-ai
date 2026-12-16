@@ -55,6 +55,13 @@ export const IconBookOpen = createIcon(
 
 export const IconCheck = createIcon(<path d="M20 6L9 17l-5-5" />);
 
+export const IconClose = createIcon(
+  <>
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </>
+);
+
 export const IconCpu = createIcon(
   <>
     <rect x="4" y="4" width="16" height="16" rx="2" />
@@ -72,4 +79,27 @@ export const IconLock = createIcon(
 
 export const IconStar = createIcon(
   <polygon points="12 2.5 14.78 8.14 21 9.04 16.5 13.43 17.56 19.63 12 16.7 6.44 19.63 7.5 13.43 3 9.04 9.22 8.14 12 2.5" />
+);
+
+export const IconVideo = createIcon(
+  <>
+    <rect x="2" y="5" width="20" height="14" rx="4" />
+    <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" />
+  </>
+);
+
+export const IconVolumeOn = createIcon(
+  <>
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+  </>
+);
+
+export const IconVolumeOff = createIcon(
+  <>
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+    <line x1="23" y1="9" x2="17" y2="15" />
+    <line x1="17" y1="9" x2="23" y2="15" />
+  </>
 );

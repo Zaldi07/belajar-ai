@@ -5,11 +5,15 @@ import {
   IconCpu,
   IconLock,
   IconStar,
+  IconVolumeOff,
+  IconVolumeOn,
 } from "./Icons";
 
 interface LandingPageProps {
   currentLevel: number;
   doneLevels: Set<number>;
+  soundOn: boolean;
+  onToggleSound: () => void;
   onOpenChapters: () => void;
   onStartLearning: () => void;
 }
@@ -83,6 +87,8 @@ const CHAPTER_ROADMAP = [
 export function LandingPage({
   currentLevel,
   doneLevels,
+  soundOn,
+  onToggleSound,
   onOpenChapters,
   onStartLearning,
 }: LandingPageProps) {
@@ -121,6 +127,16 @@ export function LandingPage({
               }}
             >
               Chapter
+            </button>
+            <button
+              type="button"
+              className="landing-sound-btn"
+              aria-pressed={soundOn}
+              title={soundOn ? "Matikan Musik & Suara" : "Hidupkan Musik & Suara"}
+              aria-label={soundOn ? "Matikan Musik & Suara" : "Hidupkan Musik & Suara"}
+              onClick={onToggleSound}
+            >
+              {soundOn ? <IconVolumeOn size={16} /> : <IconVolumeOff size={16} />}
             </button>
             <button
               type="button"

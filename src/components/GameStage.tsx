@@ -11,6 +11,7 @@ import {
 import type { TrashMLModel } from "../utils/mlModel";
 import { sfx } from "../utils/soundFx";
 import { DidYouKnowOverlay, MascotDialogueOverlay } from "./Overlays";
+import { IconArrowRight, IconClose } from "./Icons";
 import { InteractiveBin } from "./InteractiveBin";
 
 interface FlyingSprite {
@@ -142,9 +143,10 @@ export function GameStage({
   const [levelSortCount, setLevelSortCount] = useState(0);
   const [isBusy, setIsBusy] = useState(false);
 
-  // Mascot & DYK overlays
+  // Mascot, DYK & Milestone overlays
   const [dialogueLines, setDialogueLines] = useState<string[] | null>(null);
   const [dykText, setDykText] = useState<string | null>(null);
+  const [milestoneCount, setMilestoneCount] = useState<number | null>(null);
   const dlgCallbackRef = useRef<(() => void) | null>(null);
   const dykCallbackRef = useRef<(() => void) | null>(null);
   const seenDialoguesRef = useRef<Set<string>>(new Set());
@@ -444,6 +446,7 @@ export function GameStage({
     clearFxTimers();
     setDialogueLines(null);
     setDykText(null);
+    setMilestoneCount(null);
     dlgCallbackRef.current = null;
     dykCallbackRef.current = null;
     setIsBusy(false);
@@ -542,7 +545,7 @@ export function GameStage({
 
   const handleUserBinChoice = useCallback(
     (chosenBin: TrashCategory, fromDragRect?: DOMRect | null) => {
-      if (isBusy || dialogueLines || dykText || modalOpen) return;
+      if (isBusy || dialogueLines || dykText || milestoneCount !== null || modalOpen) return;
       if (![2, 4, 8].includes(level)) return;
 
       const fromRect =
@@ -582,7 +585,10 @@ export function GameStage({
           scheduleFx(() => setCounterPop(false), 260);
         },
         onComplete: () => {
-          if (level === 2 && nextCount === 3) {
+          if (nextCount === 10 || nextCount === 15) {
+            sfx.chime();
+            setMilestoneCount(nextCount);
+          } else if (level === 2 && nextCount === 3) {
             showDidYouKnow("dyk_train", DID_YOU_KNOW_CARDS.trainingData);
           } else if (level === 4 && nextCount === 4) {
             showDidYouKnow("dyk_gigo", DID_YOU_KNOW_CARDS.garbageInOut);
@@ -617,6 +623,7 @@ export function GameStage({
       isBusy,
       dialogueLines,
       dykText,
+      milestoneCount,
       modalOpen,
       level,
       ml,
@@ -629,10 +636,16 @@ export function GameStage({
     ]
   );
 
-  // Keyboard shortcuts for conveyor sorting
+  // Keyboard shortcuts for conveyor sorting & milestone Escape
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (modalOpen || dykText || dialogueLines) return;
+      if (milestoneCount !== null && e.key === "Escape") {
+        e.preventDefault();
+        sfx.click();
+        setMilestoneCount(null);
+        return;
+      }
+      if (modalOpen || dykText || dialogueLines || milestoneCount !== null) return;
       if ([2, 4, 8].includes(level) && substage === "conveyor") {
         if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
           e.preventDefault();
@@ -645,7 +658,7 @@ export function GameStage({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [modalOpen, dykText, dialogueLines, level, substage, handleUserBinChoice]);
+  }, [modalOpen, dykText, dialogueLines, milestoneCount, level, substage, handleUserBinChoice]);
 
   // Pointer drag-and-drop handlers (generous 32px margin around bins)
   const hitTestBin = (x: number, y: number): TrashCategory | null => {
@@ -675,7 +688,7 @@ export function GameStage({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (isBusy || ![2, 4, 8].includes(level)) return;
-    if (dialogueLines || dykText || modalOpen) return;
+    if (dialogueLines || dykText || milestoneCount !== null || modalOpen) return;
     if (e.button !== undefined && e.button !== 0) return;
 
     const stageEl = conveyorStageRef.current;
@@ -762,6 +775,7 @@ export function GameStage({
     clearFxTimers();
     seenDialoguesRef.current.clear();
     seenDykRef.current.clear();
+    setMilestoneCount(null);
     setBinCounts({ anorganik: 0, organik: 0 });
     setBurstKeys({ anorganik: 0, organik: 0 });
     setFlyingSprites([]);
@@ -1285,6 +1299,111 @@ export function GameStage({
             cb?.();
           }}
         />
+
+        {/* OVERLAY 3: TRAINING MILESTONE MODAL (10 & 15 DATA LATIH) */}
+        {milestoneCount !== null && (
+          <div
+            className="modal-backdrop"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                sfx.click();
+                setMilestoneCount(null);
+              }
+            }}
+          >
+            <div
+              className="modal-dialog milestone-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="milestoneModalTitle"
+            >
+              <div className="modal-top">
+                <span className="milestone-pill mono">
+                  {milestoneCount} DATA LATIH DI TAHAP INI
+                </span>
+                <button
+                  className="modal-close-x"
+                  type="button"
+                  aria-label="Tutup"
+                  onClick={() => {
+                    sfx.click();
+                    setMilestoneCount(null);
+                  }}
+                >
+                  <IconClose size={18} strokeWidth={2.5} />
+                </button>
+              </div>
+
+              <div className="milestone-hero-row">
+                <img
+                  src="/assets/mascot-rubo.png"
+                  alt="Rubo A.I."
+                  className="milestone-mascot"
+                  draggable={false}
+                />
+                <div>
+                  <h2 className="modal-heading" id="milestoneModalTitle">
+                    {milestoneCount >= 15
+                      ? "Luar Biasa! Sudah 15 Data Latih"
+                      : "Mantap! Sudah 10 Data Latih"}
+                  </h2>
+                  <p className="modal-help">
+                    {milestoneCount >= 15
+                      ? "Model Rubo A.I. sudah memiliki banyak contoh berharga! Kamu bisa langsung lanjut ke tahap berikutnya, atau tambah data lagi supaya semakin akurat."
+                      : "Rubo A.I. sudah siap untuk lanjut ke tahap berikutnya. Kamu boleh langsung lanjut sekarang, atau tambahkan lagi data latih supaya tebakan model makin bagus dan seimbang!"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="finish-stats-row mono">
+                <div className="finish-stat">
+                  <span className="finish-stat-val">{totalTrained}</span>
+                  <span className="finish-stat-lbl">Total Data Latih</span>
+                </div>
+                <div className="finish-stat">
+                  <span className="finish-stat-val">{report.accuracy}%</span>
+                  <span className="finish-stat-lbl">Ketepatan A.I.</span>
+                </div>
+                <div className="finish-stat">
+                  <span className="finish-stat-val">{report.avgConfidence}%</span>
+                  <span className="finish-stat-lbl">Keyakinan A.I.</span>
+                </div>
+              </div>
+
+              <div className="modal-footer">
+                <button
+                  className="btn-game btn-secondary"
+                  type="button"
+                  onClick={() => {
+                    sfx.click();
+                    setMilestoneCount(null);
+                  }}
+                >
+                  Tambah Data Lagi
+                </button>
+                <button
+                  className="btn-game btn-primary finish-chapters-btn"
+                  type="button"
+                  onClick={() => {
+                    setMilestoneCount(null);
+                    onCompleteLevel(level);
+                    if (level === 8) {
+                      onOpenFinishModal();
+                    } else {
+                      sfx.chime();
+                      onNavigateLevel(level + 1);
+                    }
+                  }}
+                >
+                  <span>
+                    {level === 8 ? "Selesaikan Chapter 1" : "Lanjut Tahap Berikutnya"}
+                  </span>
+                  <IconArrowRight size={16} strokeWidth={2.4} />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

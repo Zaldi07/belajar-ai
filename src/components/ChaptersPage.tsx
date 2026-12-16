@@ -1,10 +1,18 @@
 import { LEVELS_META } from "../data/learningData";
 import { sfx } from "../utils/soundFx";
-import { IconArrowLeft, IconCheck, IconLock } from "./Icons";
+import {
+  IconArrowLeft,
+  IconCheck,
+  IconLock,
+  IconVolumeOff,
+  IconVolumeOn,
+} from "./Icons";
 
 interface ChaptersPageProps {
   currentLevel: number;
   doneLevels: Set<number>;
+  soundOn: boolean;
+  onToggleSound: () => void;
   onGoHome: () => void;
   onStartChapter1: () => void;
 }
@@ -36,6 +44,8 @@ const LOCKED_CHAPTERS = [
 export function ChaptersPage({
   currentLevel,
   doneLevels,
+  soundOn,
+  onToggleSound,
   onGoHome,
   onStartChapter1,
 }: ChaptersPageProps) {
@@ -63,6 +73,16 @@ export function ChaptersPage({
           </a>
 
           <nav className="landing-nav-links" aria-label="Navigasi Chapter">
+            <button
+              type="button"
+              className="landing-sound-btn"
+              aria-pressed={soundOn}
+              title={soundOn ? "Matikan Musik & Suara" : "Hidupkan Musik & Suara"}
+              aria-label={soundOn ? "Matikan Musik & Suara" : "Hidupkan Musik & Suara"}
+              onClick={onToggleSound}
+            >
+              {soundOn ? <IconVolumeOn size={16} /> : <IconVolumeOff size={16} />}
+            </button>
             <button
               type="button"
               className="btn-game btn-primary landing-nav-cta"
